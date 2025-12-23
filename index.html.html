@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Hôtel - Calendrier</title>
+    <meta name="theme-color" content="#3b82f6">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #2563eb;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            background: white;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* CALENDAR STYLES */
+        .calendar-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .date-picker {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .date-picker label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .date-picker input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 15px;
+        }
+
+        .btn-check {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            align-self: flex-end;
+        }
+
+        .availability-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .availability-card {
+            text-align: center;
+            padding: 15px 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .availability-card.available {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            border: 2px solid #10b981;
+        }
+
+        .availability-card.occupied {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            border: 2px solid #ef4444;
+            opacity: 0.6;
+        }
+
+        .availability-card.available:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .room-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .room-info {
+            font-size: 11px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .calendar-view {
+            overflow-x: auto;
+        }
+
+        .month-calendar {
+            margin-bottom: 30px;
+        }
+
+        .month-header {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .calendar-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .calendar-table th {
+            background: #f3f4f6;
+            padding: 12px 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .calendar-table td {
+            padding: 8px;
+            text-align: center;
+            border: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background 0.3s;
+            position: relative;
+        }
+
+        .calendar-table td:hover {
+            background: #f9fafb;
+        }
+
+        .date-number {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .availability-indicator {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 3px;
+        }
+
+        .availability-bar {
+            height: 4px;
+            border-radius: 2px;
+            margin-top: 5px;
+        }
+
+        .bar-high {
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+        }
+
+        .bar-medium {
+            background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .bar-low {
+            background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .day-cell.today {
+            background: #eff6ff;
+            border: 2px solid #3b82f6;
+        }
+
+        .day-cell.other-month {
+            opacity: 0.3;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 15px;
+            background: #f9fafb;
+            border-radius: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 20px;
+            border-radius: 5px;
+        }
+
+        /* ROOM GRID STYLES */
+        .free-rooms {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+        }
+
+        .room-box {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 25px 15px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.3);
+        }
+
+        .room-box:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.5);
+        }
+
+        .room-num {
+            font-size: 40px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .counter {
+            font-size: 56px;
+            font-weight: bold;
+            color: #10b981;
+            margin: 10px 0;
+        }
+
+        .counter-label {
+            color: #666;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .occupied-rooms {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .booking-card {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            border-left: 5px solid #ef4444;
+            padding: 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .booking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .booking-room {
+            font-size: 22px;
+            font-weight: bold;
+            color: #ef4444;
+        }
+
+        .booking-guest {
+            font-size: 17px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .booking-detail {
+            font-size: 13px;
+            color: #666;
+            margin: 5px 0;
+        }
+
+        .checkout-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* MODAL STYLES */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 20px auto;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #3b82f6;
+        }
+
+        .modal-title {
+            color: #3b82f6;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .close {
+            font-size: 32px;
+            font-weight: bold;
+            color: #999;
+            cursor: pointer;
+        }
+
+        .room-details-box {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .room-detail-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 8px 0;
+            font-size: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 14px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        input:read-only {
+            background: #f9fafb;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-book {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+
+        .btn-checkout {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-cancel {
+            background: #f3f4f6;
+            color: #333;
+        }
+
+        .price-calculator {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+        }
+
+        .total-price {
+            font-size: 18px;
+            padding-top: 10px;
+            border-top: 2px solid #f59e0b;
+            margin-top: 10px;
+        }
+
+        .alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 18px 25px;
+            border-radius: 10px;
+            font-weight: 600;
+            z-index: 9999;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #065f46;
+            border: 3px solid #10b981;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        @media (max-width: 768px) {
+            .calendar-table th,
+            .calendar-table td {
+                padding: 6px 4px;
+                font-size: 11px;
+            }
+
+            .date-number {
+                font-size: 14px;
+            }
+
+            .availability-indicator {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏨 Gestion des Réservations</h1>
+        <div class="counter" id="freeCounter">14</div>
+        <div class="counter-label">CHAMBRES DISPONIBLES</div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('booking')">📝 Réserver</button>
+        <button class="tab-btn" onclick="showTab('calendar')">📅 Calendrier 3 Mois</button>
+        <button class="tab-btn" onclick="showTab('date-check')">🔍 Vérifier Date</button>
+    </div>
+
+    <!-- TAB 1: BOOKING -->
+    <div id="booking" class="tab-content active">
+        <div class="section">
+            <div class="section-title">✅ CHAMBRES LIBRES</div>
+            <div class="free-rooms" id="freeRooms"></div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">🔴 CHAMBRES OCCUPÉES (<span id="occupiedCount">0</span>)</div>
+            <div class="occupied-rooms" id="occupiedRooms"></div>
+        </div>
+    </div>
+
+    <!-- TAB 2: 3-MONTH CALENDAR -->
+    <div id="calendar" class="tab-content">
+        <div class="section">
+            <div class="section-title">📅 Calendrier des 3 Prochains Mois</div>
+            
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color bar-high"></div>
+                    <span>14 chambres libres</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color bar-medium"></div>
+                    <span>7-13 chambres libres</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color bar-low"></div>
+                    <span>0-6 chambres libres</span>
+                </div>
+            </div>
+
+            <div class="calendar-view" id="calendarView"></div>
+        </div>
+    </div>
+
+    <!-- TAB 3: DATE CHECK -->
+    <div id="date-check" class="tab-content">
+        <div class="section">
+            <div class="section-title">🔍 Vérifier Disponibilité pour une Date</div>
+            
+            <div class="calendar-controls">
+                <div class="date-picker">
+                    <label>Sélectionnez une Date</label>
+                    <input type="date" id="checkDate">
+                </div>
+                <button class="btn-check" onclick="checkAvailability()">VÉRIFIER</button>
+            </div>
+
+            <div id="availabilityResult"></div>
+        </div>
+    </div>
+
+    <!-- BOOKING MODAL -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Réserver Chambre <span id="modalRoomNum"></span></div>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            
+            <div class="room-details-box" id="roomDetails"></div>
+            
+            <form id="bookingForm">
+                <div class="form-group">
+                    <label>Nom du Client *</label>
+                    <input type="text" id="guestName" required>
+                </div>
+                <div class="form-group">
+                    <label>Téléphone *</label>
+                    <input type="tel" id="guestPhone" required>
+                </div>
+                <div class="form-group">
+                    <label>Date d'Arrivée *</label>
+                    <input type="date" id="checkIn" required>
+                </div>
+                <div class="form-group">
+                    <label>Date de Départ *</label>
+                    <input type="date" id="checkOut" required>
+                </div>
+                <div class="form-group">
+                    <label>Nombre de Nuits</label>
+                    <input type="text" id="nights" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Prix par Nuit (DA)</label>
+                    <input type="number" id="pricePerNight" placeholder="5000">
+                </div>
+                <div class="price-calculator" id="priceCalculator" style="display:none;">
+                    <div class="price-row">
+                        <span>Prix par nuit:</span>
+                        <span id="displayPricePerNight">0 DA</span>
+                    </div>
+                    <div class="price-row">
+                        <span>Nombre de nuits:</span>
+                        <span id="displayNights">0</span>
+                    </div>
+                    <div class="price-row total-price">
+                        <span>TOTAL:</span>
+                        <span id="totalPrice">0 DA</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="notes" rows="2"></textarea>
+                </div>
+                <button type="submit" class="btn btn-book">✅ CONFIRMER</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- CHECKOUT MODAL -->
+    <div id="checkoutModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Libérer Chambre <span id="checkoutRoomNum"></span></div>
+                <span class="close" onclick="closeCheckoutModal()">&times;</span>
+            </div>
+            <div class="room-details-box" id="checkoutDetails"></div>
+            <button onclick="confirmCheckout()" class="btn btn-checkout">✅ CONFIRMER DÉPART</button>
+            <button onclick="closeCheckoutModal()" class="btn btn-cancel">❌ ANNULER</button>
+        </div>
+    </div>
+
+    <script>
+        const rooms = [
+            { id: 1, type: "Double", size: "24m²", beds: "Grand lit", capacity: 2 },
+            { id: 2, type: "Double", size: "24m²", beds: "Grand lit", capacity: 2 },
+            { id: 3, type: "Triple", size: "24m²", beds: "Lits séparés", capacity: 3 },
+            { id: 4, type: "Triple", size: "24m²", beds: "Grand lit + lit", capacity: 3 },
+            { id: 5, type: "Triple", size: "32m²", beds: "Lits séparés", capacity: 3 },
+            { id: 6, type: "Triple", size: "32m²", beds: "Lits séparés", capacity: 3 },
+            { id: 7, type: "Triple", size: "32m²", beds: "Lits séparés", capacity: 3 },
+            { id: 8, type: "Triple", size: "32m²", beds: "Lits séparés", capacity: 3 },
+            { id: 9, type: "Quadruple", size: "32m²", beds: "4 lits", capacity: 4 },
+            { id: 10, type: "Quadruple", size: "32m²", beds: "Grand + 2 lits", capacity: 4 },
+            { id: 11, type: "King", size: "32m²", beds: "Lit King", capacity: 2 },
+            { id: 12, type: "King", size: "32m²", beds: "Lit King", capacity: 2 },
+            { id: 13, type: "Communicante", size: "32m²", beds: "Grand + 2 lits", capacity: 4 },
+            { id: 14, type: "Triple", size: "32m²", beds: "Grand + lit", capacity: 3 }
+        ];
+
+        let bookings = JSON.parse(localStorage.getItem('hotelBookings')) || [];
+        let selectedRoom = null;
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'calendar') {
+                renderCalendar();
+            } else if (tabName === 'date-check') {
+                document.getElementById('checkDate').value = new Date().toISOString().split('T')[0];
+            }
+        }
+
+        function renderRooms() {
+            const freeRooms = rooms.filter(r => !isOccupied(r.id));
+            const occupiedRooms = rooms.filter(r => isOccupied(r.id));
+
+            document.getElementById('freeRooms').innerHTML = freeRooms.map(room => `
+                <div class="room-box" onclick="openBookingModal(${room.id})">
+                    <div class="room-num">${room.id}</div>
+                    <div style="font-size:12px;opacity:0.95">${room.type} ${room.size}</div>
+                    <div style="font-size:11px;opacity:0.9">${room.capacity} pers.</div>
+                </div>
+            `).join('');
+
+            if (occupiedRooms.length === 0) {
+                document.getElementById('occupiedRooms').innerHTML = '<div class="empty-state">Aucune chambre occupée</div>';
+            } else {
+                document.getElementById('occupiedRooms').innerHTML = occupiedRooms.map(room => {
+                    const booking = getBooking(room.id);
+                    const nights = calculateNightsBetween(booking.checkIn, booking.checkOut);
+                    return `
+                        <div class="booking-card" onclick="openCheckoutModal(${room.id})">
+                            <div class="booking-header">
+                                <div class="booking-room">Chambre ${room.id}</div>
+                                <button onclick="event.stopPropagation();openCheckoutModal(${room.id})" class="checkout-btn">DÉPART</button>
+                            </div>
+                            <div class="booking-guest">👤 ${booking.guest}</div>
+                            <div class="booking-detail">📞 ${booking.phone}</div>
+                            <div class="booking-detail">📅 ${formatDate(booking.checkIn)} → ${formatDate(booking.checkOut)} (${nights} nuit${nights>1?'s':''})</div>
+                            ${booking.totalPrice ? `<div class="booking-detail">💰 ${booking.totalPrice} DA</div>` : ''}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('freeCounter').textContent = freeRooms.length;
+            document.getElementById('occupiedCount').textContent = occupiedRooms.length;
+        }
+
+        function renderCalendar() {
+            const calendarView = document.getElementById('calendarView');
+            let html = '';
+
+            for (let i = 0; i < 3; i++) {
+                const date = new Date();
+                date.setMonth(date.getMonth() + i);
+                html += generateMonthCalendar(date);
+            }
+
+            calendarView.innerHTML = html;
+        }
+
+        function generateMonthCalendar(date) {
+            const year = date.getFullYear();
+            const month = date.getMonth();
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const startDay = firstDay.getDay();
+            const daysInMonth = lastDay.getDate();
+
+            const monthNames = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 
+                               'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+
+            let html = `
+                <div class="month-calendar">
+                    <div class="month-header">${monthNames[month]} ${year}</div>
+                    <table class="calendar-table">
+                        <thead>
+                            <tr>
+                                <th>Dim</th><th>Lun</th><th>Mar</th><th>Mer</th>
+                                <th>Jeu</th><th>Ven</th><th>Sam</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            let dayCount = 1;
+            for (let week = 0; week < 6; week++) {
+                html += '<tr>';
+                for (let day = 0; day < 7; day++) {
+                    if ((week === 0 && day < startDay) || dayCount > daysInMonth) {
+                        html += '<td class="day-cell other-month"></td>';
+                    } else {
+                        const currentDate = new Date(year, month, dayCount);
+                        const available = getAvailableRoomsForDate(currentDate);
+                        const isToday = isSameDate(currentDate, new Date());
+                        
+                        let barClass = 'bar-high';
+                        if (available <= 6) barClass = 'bar-low';
+                        else if (available <= 13) barClass = 'bar-medium';
+
+                        html += `
+                            <td class="day-cell ${isToday ? 'today' : ''}" onclick="checkAvailabilityForDate('${currentDate.toISOString().split('T')[0]}')">
+                                <div class="date-number">${dayCount}</div>
+                                <div class="availability-indicator">${available}</div>
+                                <div class="availability-bar ${barClass}"></div>
+                            </td>
+                        `;
+                        dayCount++;
+                    }
+                }
+                html += '</tr>';
+                if (dayCount > daysInMonth) break;
+            }
+
+            html += '</tbody></table></div>';
+            return html;
+        }
+
+        function checkAvailability() {
+            const date = document.getElementById('checkDate').value;
+            if (!date) {
+                showAlert('Veuillez sélectionner une date', 'error');
+                return;
+            }
+            checkAvailabilityForDate(date);
+        }
+
+        function checkAvailabilityForDate(dateStr) {
+            const resultDiv = document.getElementById('availabilityResult');
+            const availableRooms = [];
+            const occupiedRooms = [];
+
+            rooms.forEach(room => {
+                if (isRoomAvailableOnDate(room.id, dateStr)) {
+                    availableRooms.push(room);
+                } else {
+                    occupiedRooms.push(room);
+                }
+            });
+
+            const formattedDate = formatDate(dateStr);
+            
+            let html = `
+                <div style="margin-top: 20px;">
+                    <h3 style="color: #333; margin-bottom: 15px;">
+                        📅 Disponibilité pour le ${formattedDate}
+                    </h3>
+                    
+                    <div style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); 
+                                padding: 20px; border-radius: 10px; margin-bottom: 15px;
+                                border-left: 4px solid #10b981;">
+                        <h4 style="color: #065f46; margin-bottom: 15px;">
+                            ✅ ${availableRooms.length} Chambres Disponibles
+                        </h4>
+                        <div class="availability-grid">
+                            ${availableRooms.map(room => `
+                                <div class="availability-card available" onclick="openBookingModal(${room.id})">
+                                    <div class="room-number">${room.id}</div>
+                                    <div class="room-info">${room.type}</div>
+                                    <div class="room-info">${room.capacity} pers.</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+            `;
+
+            if (occupiedRooms.length > 0) {
+                html += `
+                    <div style="background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); 
+                                padding: 20px; border-radius: 10px;
+                                border-left: 4px solid #ef4444;">
+                        <h4 style="color: #991b1b; margin-bottom: 15px;">
+                            🔴 ${occupiedRooms.length} Chambres Occupées
+                        </h4>
+                        <div class="availability-grid">
+                            ${occupiedRooms.map(room => {
+                                const booking = getBookingForDate(room.id, dateStr);
+                                return `
+                                    <div class="availability-card occupied">
+                                        <div class="room-number">${room.id}</div>
+                                        <div class="room-info">${room.type}</div>
+                                        ${booking ? `<div class="room-info">${booking.guest}</div>` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += '</div>';
+            resultDiv.innerHTML = html;
+
+            // Switch to date-check tab if not already there
+            showTab('date-check');
+            document.getElementById('checkDate').value = dateStr;
+        }
+
+        function getAvailableRoomsForDate(date) {
+            const dateStr = date.toISOString().split('T')[0];
+            return rooms.filter(room => isRoomAvailableOnDate(room.id, dateStr)).length;
+        }
+
+        function isRoomAvailableOnDate(roomId, dateStr) {
+            const date = new Date(dateStr);
+            const booking = getBooking(roomId);
+            
+            if (!booking) return true;
+            
+            const checkIn = new Date(booking.checkIn);
+            const checkOut = new Date(booking.checkOut);
+            
+            return date < checkIn || date >= checkOut;
+        }
+
+        function getBookingForDate(roomId, dateStr) {
+            const booking = getBooking(roomId);
+            if (!booking) return null;
+            
+            const date = new Date(dateStr);
+            const checkIn = new Date(booking.checkIn);
+            const checkOut = new Date(booking.checkOut);
+            
+            if (date >= checkIn && date < checkOut) {
+                return booking;
+            }
+            return null;
+        }
+
+        function isOccupied(roomId) {
+            return bookings.some(b => b.roomId === roomId);
+        }
+
+        function getBooking(roomId) {
+            return bookings.find(b => b.roomId === roomId);
+        }
+
+        function isSameDate(date1, date2) {
+            return date1.getDate() === date2.getDate() &&
+                   date1.getMonth() === date2.getMonth() &&
+                   date1.getFullYear() === date2.getFullYear();
+        }
+
+        function openBookingModal(roomId) {
+            selectedRoom = rooms.find(r => r.id === roomId);
+            document.getElementById('modalRoomNum').textContent = roomId;
+            
+            document.getElementById('roomDetails').innerHTML = `
+                <div class="room-detail-row">🏠 <strong>${selectedRoom.type} ${selectedRoom.size}</strong></div>
+                <div class="room-detail-row">🛏️ ${selectedRoom.beds}</div>
+                <div class="room-detail-row">👥 ${selectedRoom.capacity} personnes</div>
+            `;
+
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('checkIn').value = today;
+            
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('checkOut').value = tomorrow.toISOString().split('T')[0];
+            
+            updateDisplay();
+            document.getElementById('bookingModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('bookingModal').style.display = 'none';
+            document.getElementById('bookingForm').reset();
+        }
+
+        function openCheckoutModal(roomId) {
+            selectedRoom = rooms.find(r => r.id === roomId);
+            const booking = getBooking(roomId);
+            const nights = calculateNightsBetween(booking.checkIn, booking.checkOut);
+            
+            document.getElementById('checkoutRoomNum').textContent = roomId;
+            document.getElementById('checkoutDetails').innerHTML = `
+                <div class="room-detail-row">🏠 <strong>${selectedRoom.type} ${selectedRoom.size}</strong></div>
+                <div class="room-detail-row">👤 ${booking.guest}</div>
+                <div class="room-detail-row">📞 ${booking.phone}</div>
+                <div class="room-detail-row">📅 ${formatDate(booking.checkIn)} → ${formatDate(booking.checkOut)}</div>
+                <div class="room-detail-row">🌙 ${nights} nuit${nights>1?'s':''}</div>
+                ${booking.totalPrice ? `<div class="room-detail-row">💰 ${booking.totalPrice} DA</div>` : ''}
+            `;
+            
+            document.getElementById('checkoutModal').style.display = 'block';
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkoutModal').style.display = 'none';
+        }
+
+        function confirmCheckout() {
+            bookings = bookings.filter(b => b.roomId !== selectedRoom.id);
+            closeCheckoutModal();
+            saveData();
+            renderRooms();
+            renderCalendar();
+            showAlert('✅ Chambre ' + selectedRoom.id + ' libérée !', 'success');
+        }
+
+        document.getElementById('bookingForm').onsubmit = function(e) {
+            e.preventDefault();
+            
+            const nights = getNights();
+            const pricePerNight = parseFloat(document.getElementById('pricePerNight').value) || 0;
+            
+            bookings.push({
+                roomId: selectedRoom.id,
+                guest: document.getElementById('guestName').value,
+                phone: document.getElementById('guestPhone').value,
+                checkIn: document.getElementById('checkIn').value,
+                checkOut: document.getElementById('checkOut').value,
+                totalPrice: nights * pricePerNight,
+                notes: document.getElementById('notes').value,
+                createdAt: new Date().toISOString()
+            });
+
+            closeModal();
+            saveData();
+            renderRooms();
+            renderCalendar();
+            showAlert('✅ Réservation confirmée chambre ' + selectedRoom.id + ' !', 'success');
+        };
+
+        document.getElementById('checkIn').addEventListener('change', updateDisplay);
+        document.getElementById('checkOut').addEventListener('change', updateDisplay);
+        document.getElementById('pricePerNight').addEventListener('input', updateDisplay);
+
+        function calculateNightsBetween(checkIn, checkOut) {
+            return Math.ceil((new Date(checkOut) - new Date(checkIn)) / (1000*60*60*24));
+        }
+
+        function getNights() {
+            const checkIn = document.getElementById('checkIn').value;
+            const checkOut = document.getElementById('checkOut').value;
+            return checkIn && checkOut ? calculateNightsBetween(checkIn, checkOut) : 0;
+        }
+
+        function updateDisplay() {
+            const nights = getNights();
+            const pricePerNight = parseFloat(document.getElementById('pricePerNight').value) || 0;
+            const totalPrice = nights * pricePerNight;
+            
+            document.getElementById('nights').value = nights > 0 ? nights + ' nuit' + (nights>1?'s':'') : '0 nuit';
+            
+            if (pricePerNight > 0 && nights > 0) {
+                document.getElementById('priceCalculator').style.display = 'block';
+                document.getElementById('displayPricePerNight').textContent = pricePerNight.toLocaleString('fr-FR') + ' DA';
+                document.getElementById('displayNights').textContent = nights;
+                document.getElementById('totalPrice').textContent = totalPrice.toLocaleString('fr-FR') + ' DA';
+            } else {
+                document.getElementById('priceCalculator').style.display = 'none';
+            }
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            return new Date(dateStr).toLocaleDateString('fr-FR', {day:'2-digit',month:'2-digit',year:'numeric'});
+        }
+
+        function saveData() {
+            localStorage.setItem('hotelBookings', JSON.stringify(bookings));
+            const roomsData = rooms.map(room => {
+                const booking = getBooking(room.id);
+                return {
+                    ...room,
+                    status: booking ? 'occupee' : 'libre',
+                    guest: booking ? booking.guest : '',
+                    phone: booking ? booking.phone : '',
+                    checkIn: booking ? booking.checkIn : '',
+                    checkOut: booking ? booking.checkOut : ''
+                };
+            });
+            localStorage.setItem('hotelRooms', JSON.stringify(roomsData));
+        }
+
+        function showAlert(message, type) {
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-' + type;
+            alert.textContent = message;
+            document.body.appendChild(alert);
+            setTimeout(() => alert.remove(), 3000);
+        }
+
+        window.onclick = function(event) {
+            if (event.target.id === 'bookingModal') closeModal();
+            if (event.target.id === 'checkoutModal') closeCheckoutModal();
+        };
+
+        renderRooms();
+    </script>
+</body>
+</html>
